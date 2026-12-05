@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+data/
+specs/
+.claude/
+.specify/
+*.onnx
+*.exe
+*.test
+*.jpg
+*.jpeg
+*.ppm
+*.mp4
+*.mkv
+*.log

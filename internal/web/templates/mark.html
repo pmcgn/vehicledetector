@@ -1,0 +1,25 @@
+{{template "head"}}
+<h1>Mark picture</h1>
+<p>{{taken .Picture.ID}} · {{.Picture.Source}} · {{if .Picture.Night}}night{{else}}day{{end}}</p>
+{{if .SpotsChanged}}<p class="warning">The parking spots changed since this picture was saved. Check its marks.</p>{{end}}
+<div class="frame">
+<img src="/pictures/{{.Picture.ID}}/image" alt="Saved picture">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+{{range .Spots}}<rect class="spot{{.Index}}" x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}"/>
+{{end}}</svg>
+</div>
+<form method="post" action="/pictures/{{.Picture.ID}}/marks" id="marks">
+{{$marks := .Marks}}
+{{range $spot := .Spots}}<fieldset>
+<legend class="spot{{$spot.Index}}">{{$spot.Name}}</legend>
+{{range $n, $mark := $marks}}<label><input type="radio" name="mark{{$spot.Index}}" value="{{$mark}}" data-key="{{index $spot.Keys $n}}"{{if eq $mark $spot.Mark}} checked{{end}}> {{$mark}} <kbd>{{index $spot.Keys $n}}</kbd></label>
+{{end}}</fieldset>
+{{end}}
+<button>Save and next</button> <kbd>Enter</kbd>
+</form>
+<p>Mark what is visible in each spot. Use <em>unclear</em> if you cannot tell. Include pictures with
+people, animals, objects and shadows in the spots, marked by whether a vehicle is there, so that the
+detection learns to ignore them.</p>
+<form method="post" action="/pictures/{{.Picture.ID}}/delete"><button class="danger">Delete picture</button></form>
+<script src="/static/mark.js"></script>
+{{template "foot"}}

@@ -1,0 +1,24 @@
+services:
+  vehicledetector:
+    image: vehicledetector:${VERSION:-dev}
+    build:
+      context: ..
+      target: runtime
+      args:
+        VERSION: ${VERSION:-dev}
+    env_file: ../.env
+    ports:
+      - "${VD_HTTP_PORT:-8080}:${VD_HTTP_PORT:-8080}"
+    volumes:
+      - data:/data
+    restart: unless-stopped
+    stop_grace_period: 15s
+    # To decode on the integrated graphics, set VD_FFMPEG_HWACCEL=vaapi and uncomment.
+    # The group id is that of the host's "render" group (getent group render).
+    # devices:
+    #   - /dev/dri:/dev/dri
+    # group_add:
+    #   - "992"
+
+volumes:
+  data:

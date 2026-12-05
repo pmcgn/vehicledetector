@@ -1,0 +1,23 @@
+.env
+.env.*
+!.env.example
+data/
+*.onnx
+/vehicledetector
+*.exe
+*.test
+*.out
+vendor/
+# camera pictures must never be committed
+*.jpg
+*.jpeg
+*.ppm
+*.mp4
+*.mkv
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

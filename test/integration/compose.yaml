@@ -1,0 +1,9 @@
+# End-to-end tests. One container, built on the release image, runs the broker,
+# the RTSP server, the synthetic camera and the application, so that the test can
+# stop and restart each of them.
+#   docker compose -f test/integration/compose.yaml up --build --abort-on-container-exit --exit-code-from e2e
+services:
+  e2e:
+    build:
+      context: ../..
+      target: e2e

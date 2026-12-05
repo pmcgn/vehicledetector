@@ -1,0 +1,13 @@
+{{template "head"}}
+<h1>Pictures</h1>
+<p><a href="/pictures">Unmarked</a> · <a href="/pictures?marked=1">Marked</a> — showing {{if .Marked}}marked{{else}}unmarked{{end}} ({{.Total}})</p>
+<div class="grid">
+{{range .Pictures}}<a href="/pictures/{{.ID}}">
+<img src="/pictures/{{.ID}}/image" loading="lazy" alt="Picture from {{taken .ID}}">
+<span>{{taken .ID}} · {{.Source}}{{if .Night}} · night{{end}}</span>
+</a>
+{{else}}<p>No pictures. Save one on the status page or enable capture.</p>
+{{end}}</div>
+<p>{{if ge .Newer 0}}<a href="/pictures?page={{.Newer}}{{if .Marked}}&marked=1{{end}}">Newer</a>{{end}}
+{{if ge .Older 0}}<a href="/pictures?page={{.Older}}{{if .Marked}}&marked=1{{end}}">Older</a>{{end}}</p>
+{{template "foot"}}

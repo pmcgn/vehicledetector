@@ -1,0 +1,13 @@
+{{template "head"}}
+<h1>Status</h1>
+<table>
+<tr><th>Vehicle</th><th>State</th><th>Note</th></tr>
+{{range .Status.Vehicles}}<tr><td>{{.Name}}</td><td class="{{.State}}">{{.State}}</td><td>{{.Reason}}</td></tr>
+{{end}}</table>
+<p>Camera feed: {{if .Status.Feed}}connected{{else}}lost{{end}} · MQTT broker: {{if .Status.Broker}}connected{{else}}not connected{{end}} · Active model: {{if .Active}}{{taken .Active}}{{else}}none{{end}}</p>
+{{if .Status.Feed}}
+<img class="live" src="/snapshot.jpg" alt="Current picture with the parking spots outlined">
+<p>Red: {{(index .Status.Vehicles 0).Name}}, blue: {{(index .Status.Vehicles 1).Name}}.</p>
+<form method="post" action="/pictures"><button>Save this picture</button></form>
+{{end}}
+{{template "foot"}}

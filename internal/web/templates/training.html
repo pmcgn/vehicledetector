@@ -1,0 +1,31 @@
+{{template "head"}}
+<h1>Training</h1>
+<p>{{.Marked}} marked pictures.</p>
+<table>
+<tr><th>Spot</th><th>Period</th><th>occupied</th><th>empty</th><th>unclear</th></tr>
+{{range .Spots}}<tr><td rowspan="2">{{.Name}}</td><td>day</td><td>{{index .Day "occupied"}}</td><td>{{index .Day "empty"}}</td><td>{{index .Day "unclear"}}</td></tr>
+<tr><td>night</td><td>{{index .Night "occupied"}}</td><td>{{index .Night "empty"}}</td><td>{{index .Night "unclear"}}</td></tr>
+{{end}}</table>
+
+<h2>Run</h2>
+<p>Last run: <strong>{{.Job.State}}</strong> {{.Job.Message}}</p>
+{{if eq .Job.State "running"}}<p><a href="/training">Refresh</a> to see progress. Detection keeps running.</p>
+{{else}}<form method="post" action="/training"><button>Train</button></form>{{end}}
+
+<h2>Models</h2>
+<p>Targets per spot: at least {{.Gates.MinPictures}} pictures from 2 or more days with all four cases,
+accuracy at least {{.Gates.MinAccuracy}} by day and by night, unknown rate at most {{.Gates.MaxUnknown}}.</p>
+{{$names := .Names}}
+{{range .Models}}<section>
+<h3>{{taken .ID}}{{if .Active}} — active{{end}}</h3>
+<p>{{.Metrics.Pictures}} pictures from {{.Metrics.Days}} days.</p>
+<table>
+<tr><th>Spot</th><th>Day accuracy</th><th>Night accuracy</th><th>Unknown</th></tr>
+{{range .PerSpot $names}}<tr><td>{{.Name}}</td><td>{{percent .DayCorrect .DayDecided}}</td><td>{{percent .NightCorrect .NightDecided}}</td><td>{{percent .Unknown .Total}}</td></tr>
+{{end}}</table>
+{{if .Problem}}<p class="warning">Cannot be activated: {{.Problem}}</p>
+{{else if not .Active}}<form method="post" action="/models/{{.ID}}/activate"><button>Activate</button></form>{{end}}
+</section>
+{{else}}<p>No models yet.</p>
+{{end}}
+{{template "foot"}}

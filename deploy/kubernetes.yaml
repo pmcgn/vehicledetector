@@ -1,0 +1,79 @@
+# One instance serves one camera. Never scale beyond one replica: two instances
+# would publish competing states.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: vehicledetector
+stringData:
+  VD_RTSP_URL: rtsp://user:password@camera.local:554/stream2
+  VD_MQTT_USERNAME: ""
+  VD_MQTT_PASSWORD: ""
+  VD_UI_PASSWORD: ""   # empty disables the training frontend
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vehicledetector
+data:
+  VD_VEHICLE1_NAME: car1
+  VD_VEHICLE1_SPOT: "0.05,0.40,0.40,0.55"
+  VD_VEHICLE2_NAME: car2
+  VD_VEHICLE2_SPOT: "0.55,0.40,0.40,0.55"
+  VD_MQTT_HOST: mqtt.local
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vehicledetector-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vehicledetector
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: vehicledetector}
+  template:
+    metadata:
+      labels: {app: vehicledetector}
+    spec:
+      terminationGracePeriodSeconds: 15
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      containers:
+        - name: vehicledetector
+          image: vehicledetector:1.0.0   # use your registry and version
+          envFrom:
+            - configMapRef: {name: vehicledetector}
+            - secretRef: {name: vehicledetector}
+          ports:
+            - {name: http, containerPort: 8080}
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 15
+            periodSeconds: 15
+            failureThreshold: 2
+          resources:
+            requests: {cpu: 100m, memory: 200Mi}
+            limits: {memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: vehicledetector-data}
